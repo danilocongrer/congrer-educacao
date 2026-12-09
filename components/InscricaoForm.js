@@ -24,6 +24,7 @@ export default function InscricaoForm({ inscricao, cursoId, onSaved, onCancel })
   const [valorTocado, setValorTocado] = useState(!!inscricao);
   const [status, setStatus] = useState(inscricao?.status ?? 'pendente');
   const [data, setData] = useState(inscricao?.data_inscricao ?? today());
+  const [dataPagamento, setDataPagamento] = useState(inscricao?.data_pagamento ?? '');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
 
@@ -66,6 +67,7 @@ export default function InscricaoForm({ inscricao, cursoId, onSaved, onCancel })
       valor: Number(valor || 0),
       status,
       data_inscricao: data || today(),
+      data_pagamento: status === 'pago' ? dataPagamento || today() : null,
     };
     const res = inscricao?.id
       ? await supabase.from('edu_inscricoes').update(payload).eq('id', inscricao.id)
@@ -134,7 +136,14 @@ export default function InscricaoForm({ inscricao, cursoId, onSaved, onCancel })
       <div className="form-row">
         <div>
           <label htmlFor="f-status">Pagamento</label>
-          <select id="f-status" value={status} onChange={(e) => setStatus(e.target.value)}>
+          <select
+            id="f-status"
+            value={status}
+            onChange={(e) => {
+              setStatus(e.target.value);
+              if (e.target.value === 'pago' && !dataPagamento) setDataPagamento(today());
+            }}
+          >
             <option value="pendente">Pendente</option>
             <option value="pago">Pago</option>
           </select>
@@ -143,6 +152,17 @@ export default function InscricaoForm({ inscricao, cursoId, onSaved, onCancel })
           <label htmlFor="f-data">Data da inscrição</label>
           <input id="f-data" type="date" value={data} onChange={(e) => setData(e.target.value)} />
         </div>
+        {status === 'pago' && (
+          <div>
+            <label htmlFor="f-data-pagamento">Data do pagamento</label>
+            <input
+              id="f-data-pagamento"
+              type="date"
+              value={dataPagamento}
+              onChange={(e) => setDataPagamento(e.target.value)}
+            />
+          </div>
+        )}
       </div>
 
       {error && <p className="error">{error}</p>}

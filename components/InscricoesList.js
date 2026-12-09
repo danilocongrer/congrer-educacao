@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabaseClient';
-import { formatDate, formatMoney, friendlyError, normalize } from '@/lib/format';
+import { formatDate, formatMoney, friendlyError, normalize, today } from '@/lib/format';
 import Modal from './Modal';
 import InscricaoForm from './InscricaoForm';
 import useOptions from './useOptions';
@@ -58,7 +58,8 @@ export default function InscricoesList({ cursoId, onChange }) {
 
   async function toggleStatus(row) {
     const status = row.status === 'pago' ? 'pendente' : 'pago';
-    const { error } = await supabase.from('edu_inscricoes').update({ status }).eq('id', row.id);
+    const data_pagamento = status === 'pago' ? today() : null;
+    const { error } = await supabase.from('edu_inscricoes').update({ status, data_pagamento }).eq('id', row.id);
     if (error) return setError(friendlyError(error));
     await afterChange();
   }
