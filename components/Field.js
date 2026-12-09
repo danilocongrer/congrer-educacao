@@ -1,0 +1,74 @@
+'use client';
+import useOptions from './useOptions';
+
+// Um campo de formulário genérico. type: text | email | tel | date | money | select | textarea
+export default function Field({ field, value, onChange }) {
+  const { name, label, type = 'text', required, options, placeholder } = field;
+  const id = `f-${name}`;
+  const opts = useOptions(type === 'select' ? options.table : null, options?.labelField || 'nome');
+  const set = (v) => onChange(name, v);
+
+  let input;
+  if (type === 'select') {
+    input = (
+      <select id={id} required={required} value={value ?? ''} onChange={(e) => set(e.target.value)}>
+        <option value="">Selecione…</option>
+        {opts.map((o) => (
+          <option key={o.id} value={o.id}>
+            {o[options.labelField || 'nome']}
+          </option>
+        ))}
+      </select>
+    );
+  } else if (type === 'textarea') {
+    input = <textarea id={id} rows={3} value={value ?? ''} onChange={(e) => set(e.target.value)} />;
+  } else if (type === 'money') {
+    input = (
+      <input
+        id={id}
+        type="number"
+        inputMode="decimal"
+        min="0"
+        step="0.01"
+        required={required}
+        value={value ?? ''}
+        placeholder="0,00"
+        onChange={(e) => set(e.target.value)}
+      />
+    );
+  } else {
+    input = (
+      <input
+        id={id}
+        type={type}
+        required={required}
+        value={value ?? ''}
+        placeholder={placeholder}
+        onChange={(e) => set(e.target.value)}
+      />
+    );
+  }
+
+  return (
+    <div>
+      <label htmlFor={id}>
+        {label}
+        {required ? ' *' : ''}
+      </label>
+      {input}
+    </div>
+  );
+}
+
+// Converte os valores do formulário para o formato do banco (vazio → null, números).
+export function toDb(fields, values) {
+  const out = {};
+  for (const f of fields) {
+    let v = values[f.name];
+    if (typeof v === 'string') v = v.trim();
+    if (v === '' || v === undefined) v = null;
+    if (v !== null && (f.type === 'money' || f.type === 'select')) v = Number(v);
+    out[f.name] = v;
+  }
+  return out;
+}
