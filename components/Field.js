@@ -1,12 +1,23 @@
 'use client';
 import useOptions from './useOptions';
+import useDistinct from './useDistinct';
 
 // Um campo de formulário genérico. type: text | email | tel | date | money | select | textarea
 export default function Field({ field, value, onChange }) {
-  const { name, label, type = 'text', required, options, placeholder } = field;
+  const { name, label, type = 'text', required, options, placeholder, suggest } = field;
   const id = `f-${name}`;
   const opts = useOptions(type === 'select' ? options.table : null, options?.labelField || 'nome');
+  const sugestoes = useDistinct(suggest?.table, suggest?.column || name);
   const set = (v) => onChange(name, v);
+
+  // Ao sair do campo, se o texto bate com uma sugestão (ignorando maiúsculas e espaços),
+  // usa a grafia já cadastrada.
+  function padronizar(v) {
+    if (!suggest || !v) return;
+    const alvo = String(v).trim().toLocaleLowerCase('pt-BR');
+    const igual = sugestoes.find((s) => s.toLocaleLowerCase('pt-BR') === alvo);
+    if (igual && igual !== v) set(igual);
+  }
 
   let input;
   if (type === 'select') {
@@ -44,7 +55,10 @@ export default function Field({ field, value, onChange }) {
         required={required}
         value={value ?? ''}
         placeholder={placeholder}
+        list={suggest ? `${id}-sugestoes` : undefined}
+        autoComplete={suggest ? 'off' : undefined}
         onChange={(e) => set(e.target.value)}
+        onBlur={(e) => padronizar(e.target.value)}
       />
     );
   }
@@ -56,6 +70,13 @@ export default function Field({ field, value, onChange }) {
         {required ? ' *' : ''}
       </label>
       {input}
+      {suggest && (
+        <datalist id={`${id}-sugestoes`}>
+          {sugestoes.map((v) => (
+            <option key={v} value={v} />
+          ))}
+        </datalist>
+      )}
     </div>
   );
 }
