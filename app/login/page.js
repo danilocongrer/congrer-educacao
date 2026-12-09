@@ -23,10 +23,8 @@ export default function LoginPage() {
   return (
     <div className="login-screen">
       <form className="login-card" onSubmit={handleSubmit}>
-        <div className="login-title">
-          <strong>Congrer Educação</strong>
-          <span>Gestão de turmas</span>
-        </div>
+        <img src="/brand/logo-vertical.png" alt="Congrer Educação" className="login-logo" />
+        <p className="login-subtitle">Gestão de turmas</p>
         <label>E-mail</label>
         <input
           type="email"

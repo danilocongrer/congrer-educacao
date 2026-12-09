@@ -1,18 +1,19 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
 
 :root {
-  /* Paleta Congrer Educação */
-  --bg: #f4f6f9;
+  /* Paleta Congrer Educação — extraída da logo */
+  --bg: #f3f7f8;
   --card-bg: #ffffff;
-  --text: #1f2a37;
-  --text-muted: #64707d;
-  --border: #dfe4ea;
-  --accent: #1b2f4b;        /* azul escuro — menu, títulos */
-  --accent-deep: #27446b;   /* hover */
-  --accent-mid: #2f6db5;    /* botões e links */
-  --accent-light: #e9f0f8;  /* cabeçalhos de tabela */
-  --coral: #f2a541;         /* destaque secundário */
-  --coral-light: #fdf3e4;
+  --text: #1c2d3a;
+  --text-muted: #5f707c;
+  --border: #dbe5e8;
+  --accent: #0c2f47;        /* azul-marinho da logo — menu, títulos */
+  --accent-deep: #154766;   /* hover */
+  --accent-mid: #01818a;    /* verde-água escurecido — botões e links (contraste AA com branco) */
+  --brand-teal: #01969f;    /* verde-água da logo */
+  --accent-light: #e5f4f5;  /* cabeçalhos de tabela */
+  --coral: #4ec9cf;         /* verde-água claro — destaque no menu escuro */
+  --coral-light: #fdf3e4;   /* fundo do selo "pendente" */
   --green: #2f8f68;
   --red: #c0492f;
   --radius: 10px;
@@ -38,7 +39,7 @@ body {
   padding: 24px 16px;
 }
 .sidebar-brand { display: block; margin: 0 0 28px; padding: 0 4px !important; background: none !important; opacity: 1 !important; }
-.sidebar-logo { display: block; width: 100%; max-width: 180px; height: auto; }
+.sidebar-logo { display: block; width: 100%; max-width: 170px; height: auto; margin: 0 auto; }
 .sidebar-logo-mobile { display: none; }
 .sidebar a.active { box-shadow: inset 3px 0 0 var(--coral); }
 .sidebar ul { list-style: none; padding: 0; margin: 0; flex: 1; }
@@ -259,11 +260,7 @@ button[disabled] { opacity: .6; cursor: default; }
 /* ==========================================================================
    Congrer Educação — componentes extras
    ========================================================================== */
-.sidebar-brand-text { color: #fff; font-weight: 700; font-size: 18px; line-height: 1.2; text-decoration: none; }
-.sidebar-brand-text small { display: block; font-weight: 400; font-size: 12px; opacity: .8; }
-.login-title { text-align: center; color: var(--accent); margin-bottom: 20px; }
-.login-title strong { display: block; font-size: 24px; }
-.login-title span { font-size: 13px; color: var(--text-muted); }
+.login-subtitle { text-align: center; color: var(--text-muted); font-size: 13px; margin: -12px 0 20px; }
 .form textarea { width: 100%; margin-bottom: 12px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-family: inherit; font-size: 14px; }
 .form-actions { display: flex; gap: 10px; align-items: center; }
 .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }

@@ -34,8 +34,9 @@ export default function Nav({ userEmail }) {
 
   return (
     <nav className="sidebar">
-      <Link href="/" className="sidebar-brand sidebar-brand-text">
-        Congrer<small>Educação</small>
+      <Link href="/" className="sidebar-brand" aria-label="Congrer Educação — início">
+        <img src="/brand/logo-vertical-branca.png" alt="Congrer Educação" className="sidebar-logo" />
+        <img src="/brand/logo-icone-clara.png" alt="Congrer Educação" className="sidebar-logo-mobile" />
       </Link>
       <ul>
         {links.map((l) => (
