@@ -31,6 +31,15 @@ export default function Field({ field, value, onChange }) {
         ))}
       </select>
     );
+  } else if (type === 'checkbox') {
+    return (
+      <div>
+        <label htmlFor={id} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, color: 'var(--text)', margin: '22px 0 12px' }}>
+          <input id={id} type="checkbox" checked={!!value} onChange={(e) => set(e.target.checked)} />
+          {label}
+        </label>
+      </div>
+    );
   } else if (type === 'textarea') {
     input = <textarea id={id} rows={3} value={value ?? ''} onChange={(e) => set(e.target.value)} />;
   } else if (type === 'money') {
@@ -86,6 +95,10 @@ export function toDb(fields, values) {
   const out = {};
   for (const f of fields) {
     let v = values[f.name];
+    if (f.type === 'checkbox') {
+      out[f.name] = !!v;
+      continue;
+    }
     if (typeof v === 'string') v = v.trim();
     if (v === '' || v === undefined) v = null;
     if (v !== null && (f.type === 'money' || f.type === 'select')) v = Number(v);

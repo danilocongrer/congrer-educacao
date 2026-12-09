@@ -4,8 +4,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { supabase } from '@/lib/supabaseClient';
 import { formatDate, formatMoney, friendlyError } from '@/lib/format';
-import { cursoFields } from '@/lib/cursoFields';
-import Field, { toDb } from '@/components/Field';
+import CursoForm from '@/components/CursoForm';
 import Modal from '@/components/Modal';
 import InscricoesList from '@/components/InscricoesList';
 import CustosList from '@/components/CustosList';
@@ -16,8 +15,7 @@ export default function CursoPage() {
   const [totais, setTotais] = useState(null);
   const [error, setError] = useState(null);
   const [editando, setEditando] = useState(false);
-  const [values, setValues] = useState({});
-  const [formError, setFormError] = useState(null);
+  const [versao, setVersao] = useState(0); // força recarregar a lista de custos após editar o curso
 
   const load = useCallback(async () => {
     const [c, i, k] = await Promise.all([
@@ -40,22 +38,6 @@ export default function CursoPage() {
     load();
   }, [load]);
 
-  function abrirEdicao() {
-    const v = {};
-    for (const f of cursoFields) v[f.name] = curso[f.name] ?? '';
-    setValues(v);
-    setFormError(null);
-    setEditando(true);
-  }
-
-  async function salvar(e) {
-    e.preventDefault();
-    const { error } = await supabase.from('edu_cursos').update(toDb(cursoFields, values)).eq('id', id);
-    if (error) return setFormError(friendlyError(error));
-    setEditando(false);
-    load();
-  }
-
   if (error) {
     return (
       <div>
@@ -73,7 +55,7 @@ export default function CursoPage() {
       </Link>
       <div className="page-header">
         <h1>{curso.nome}</h1>
-        <button type="button" className="btn-secondary" onClick={abrirEdicao}>
+        <button type="button" className="btn-secondary" onClick={() => setEditando(true)}>
           Editar curso
         </button>
       </div>
@@ -104,27 +86,20 @@ export default function CursoPage() {
         <InscricoesList cursoId={id} onChange={load} />
       </div>
       <div className="card">
-        <CustosList cursoId={id} onChange={load} />
+        <CustosList key={versao} cursoId={id} onChange={load} />
       </div>
 
       {editando && (
         <Modal title="Editar curso" onClose={() => setEditando(false)}>
-          <form className="form" onSubmit={salvar}>
-            <div className="form-row">
-              {cursoFields.map((f) => (
-                <div key={f.name} style={f.wide ? { flexBasis: '100%' } : undefined}>
-                  <Field field={f} value={values[f.name]} onChange={(n, v) => setValues((s) => ({ ...s, [n]: v }))} />
-                </div>
-              ))}
-            </div>
-            {formError && <p className="error">{formError}</p>}
-            <div className="form-actions">
-              <button type="submit">Salvar</button>
-              <button type="button" className="btn-secondary" onClick={() => setEditando(false)}>
-                Cancelar
-              </button>
-            </div>
-          </form>
+          <CursoForm
+            row={curso}
+            onCancel={() => setEditando(false)}
+            onSaved={() => {
+              setEditando(false);
+              setVersao((v) => v + 1);
+              load();
+            }}
+          />
         </Modal>
       )}
     </div>

@@ -10,6 +10,7 @@ const links = [
   { href: '/inscricoes', label: 'Inscrições' },
   { href: '/alunos', label: 'Alunos' },
   { href: '/custos', label: 'Custos' },
+  { href: '/relatorios', label: 'Relatórios' },
 ];
 
 const cadastros = [

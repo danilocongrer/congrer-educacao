@@ -283,3 +283,14 @@ button[disabled] { opacity: .6; cursor: default; }
 .inline-box h3 { margin-top: 0; }
 a.cell-link { color: var(--accent-mid); text-decoration: none; font-weight: 500; }
 a.cell-link:hover { text-decoration: underline; }
+.cost-grid { box-shadow: none; border: 1px solid var(--border); margin-bottom: 16px; }
+.cost-grid td { padding: 6px 14px; }
+.form .cost-grid input { margin: 0; text-align: right; padding: 6px 8px; }
+
+/* Impressão de relatórios: só o conteúdo */
+@media print {
+  .sidebar, .no-print { display: none !important; }
+  .app-main { padding: 0; max-width: 100%; }
+  body { background: #fff; }
+  .card, .stat-card, table { box-shadow: none; border: 1px solid var(--border); }
+}

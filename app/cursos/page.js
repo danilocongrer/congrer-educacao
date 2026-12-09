@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import CrudPage from '@/components/CrudPage';
+import CursoForm from '@/components/CursoForm';
 import { cursoFields } from '@/lib/cursoFields';
 import { formatDate, formatMoney } from '@/lib/format';
 
@@ -13,6 +14,7 @@ export default function CursosPage() {
       select="*, tipo:edu_tipos_curso(nome), inscricoes:edu_inscricoes(count)"
       orderBy={{ column: 'data_inicio', ascending: false }}
       fields={cursoFields}
+      FormComponent={CursoForm}
       columns={[
         {
           label: 'Nome',

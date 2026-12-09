@@ -24,6 +24,8 @@ import useOptions from './useOptions';
  *  - filters: [{ name, label, options: { table, labelField } }] filtros por select
  *  - footer(rows): rodapé opcional da tabela (ex.: totais)
  *  - newDefaults: valores iniciais de um novo registro
+ *  - headerActions: botões extras no cabeçalho, ao lado de "Novo"
+ *  - FormComponent: formulário próprio ({ row, onSaved, onCancel }) no lugar do genérico
  */
 export default function CrudPage({
   title,
@@ -40,6 +42,8 @@ export default function CrudPage({
   filters = [],
   footer,
   newDefaults = {},
+  FormComponent = null,
+  headerActions = null,
 }) {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -124,9 +128,12 @@ export default function CrudPage({
     <div>
       <div className="page-header">
         <Heading style={embedded ? { margin: 0 } : undefined}>{title}</Heading>
-        <button type="button" onClick={openNew}>
-          + Novo {singular}
-        </button>
+        <div className="form-actions">
+          {headerActions}
+          <button type="button" onClick={openNew}>
+            + Novo {singular}
+          </button>
+        </div>
       </div>
 
       {(searchKeys.length > 0 || filters.length > 0) && (
@@ -190,7 +197,21 @@ export default function CrudPage({
         </div>
       )}
 
-      {editing && (
+      {editing && FormComponent && (
+        <Modal title={(editing.id ? 'Editar ' : 'Novo ') + singular} onClose={() => setEditing(null)}>
+          <FormComponent
+            row={editing.id ? editing : null}
+            onCancel={() => setEditing(null)}
+            onSaved={async () => {
+              setEditing(null);
+              await load();
+              onChange && onChange();
+            }}
+          />
+        </Modal>
+      )}
+
+      {editing && !FormComponent && (
         <Modal title={(editing.id ? 'Editar ' : 'Novo ') + singular} onClose={() => setEditing(null)}>
           <form className="form" onSubmit={save}>
             <div className="form-row">
