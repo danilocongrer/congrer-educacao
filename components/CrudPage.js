@@ -6,6 +6,7 @@ import Modal from './Modal';
 import Field, { toDb } from './Field';
 import { EditIcon, TrashIcon } from './Icons';
 import useOptions from './useOptions';
+import Paginacao, { usePaginacao } from './Paginacao';
 
 /**
  * Tela de cadastro genérica (listar, criar, editar, excluir).
@@ -124,6 +125,8 @@ export default function CrudPage({
     return rows.filter((r) => searchKeys.some((k) => normalize(k.split('.').reduce((o, p) => o?.[p], r)).includes(term)));
   }, [rows, search, searchKeys]);
 
+  const { visiveis, controle } = usePaginacao(filtered, JSON.stringify([search, filterValues]));
+
   const Heading = embedded ? 'h2' : 'h1';
 
   return (
@@ -174,7 +177,7 @@ export default function CrudPage({
               </tr>
             </thead>
             <tbody>
-              {filtered.map((row) => (
+              {visiveis.map((row) => (
                 <tr key={row.id}>
                   {columns.map((c) => (
                     <td key={c.label} className={c.className}>
@@ -199,6 +202,7 @@ export default function CrudPage({
           </table>
         </div>
       )}
+      {!loading && <Paginacao {...controle} />}
 
       {editing && FormComponent && (
         <Modal title={(editing.id ? 'Editar ' : 'Novo ') + singular} onClose={() => setEditing(null)}>

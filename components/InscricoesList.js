@@ -7,6 +7,7 @@ import Modal from './Modal';
 import InscricaoForm from './InscricaoForm';
 import useOptions from './useOptions';
 import { EditIcon, TrashIcon } from './Icons';
+import Paginacao, { usePaginacao } from './Paginacao';
 
 // Lista de inscrições. Com cursoId, mostra só as daquele curso (usado na tela do curso).
 export default function InscricoesList({ cursoId, onChange }) {
@@ -72,6 +73,7 @@ export default function InscricoesList({ cursoId, onChange }) {
   }
 
   const total = filtered.reduce((s, r) => s + Number(r.valor), 0);
+  const { visiveis, controle } = usePaginacao(filtered, [search, filtroCurso, filtroStatus].join('|'));
   const Heading = cursoId ? 'h2' : 'h1';
 
   return (
@@ -123,7 +125,7 @@ export default function InscricoesList({ cursoId, onChange }) {
               </tr>
             </thead>
             <tbody>
-              {filtered.map((r) => (
+              {visiveis.map((r) => (
                 <tr key={r.id}>
                   <td>
                     {r.aluno?.nome}
@@ -175,6 +177,7 @@ export default function InscricoesList({ cursoId, onChange }) {
           </table>
         </div>
       )}
+      {!loading && <Paginacao {...controle} />}
 
       {editing && (
         <Modal title={editing.id ? 'Editar inscrição' : 'Nova inscrição'} onClose={() => setEditing(null)}>
