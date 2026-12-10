@@ -51,6 +51,11 @@ const areas = [
         descricao: 'Quem já fez mais de um curso, com contato, para oferecer novas turmas.',
       },
       {
+        href: '/relatorios/vendas-vendedor',
+        titulo: 'Vendas por vendedor',
+        descricao: 'Inscrições, valor bruto, valor cobrado e descontos de cada vendedor no período.',
+      },
+      {
         href: '/relatorios/ausencias',
         titulo: 'Ausência nos cursos',
         descricao: 'Alunos inscritos que não realizaram o curso, a partir da confirmação de realização.',
