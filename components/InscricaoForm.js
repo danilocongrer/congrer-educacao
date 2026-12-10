@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabaseClient';
-import { friendlyError, today } from '@/lib/format';
+import { descreverTaxa, formatMoney, friendlyError, taxaDe, today } from '@/lib/format';
 import { alunoFields } from '@/lib/alunoFields';
 import { toDb } from './Field';
 import AlunoPicker from './AlunoPicker';
@@ -16,7 +16,7 @@ import useOptions from './useOptions';
  */
 export default function InscricaoForm({ inscricao, cursoId, onSaved, onCancel }) {
   const cursos = useOptions('edu_cursos', 'nome', 'valor');
-  const formas = useOptions('edu_formas_pagamento');
+  const formas = useOptions('edu_formas_pagamento', 'nome', 'taxa_percentual, taxa_fixa');
   const [aluno, setAluno] = useState(inscricao?.aluno ? { id: inscricao.aluno_id, ...inscricao.aluno } : null);
   const [curso, setCurso] = useState(inscricao?.curso_id ?? cursoId ?? '');
   const [forma, setForma] = useState(inscricao?.forma_pagamento_id ?? '');
@@ -37,6 +37,8 @@ export default function InscricaoForm({ inscricao, cursoId, onSaved, onCancel })
 
   const cursoSelecionado = cursos.find((x) => String(x.id) === String(curso));
   const desconto = cursoSelecionado && valor !== '' ? Number(cursoSelecionado.valor) - Number(valor) : 0;
+  const formaSelecionada = formas.find((x) => String(x.id) === String(forma));
+  const taxa = taxaDe(valor, formaSelecionada);
 
   async function save(e) {
     e.preventDefault();
@@ -127,6 +129,12 @@ export default function InscricaoForm({ inscricao, cursoId, onSaved, onCancel })
           />
         </div>
       </div>
+      {taxa > 0 && (
+        <p className="subtitle" style={{ marginTop: -8 }}>
+          Taxa {formaSelecionada.nome} ({descreverTaxa(formaSelecionada)}): {formatMoney(taxa)} · valor líquido{' '}
+          {formatMoney(Number(valor || 0) - taxa)}
+        </p>
+      )}
       {desconto > 0 && (
         <p className="subtitle" style={{ marginTop: -8 }}>
           Desconto de {desconto.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} sobre o valor do curso.

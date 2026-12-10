@@ -3,7 +3,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import Relatorio, { Stat, BotaoCsv, Vazio } from '@/components/relatorios/Relatorio';
 import { agrupar, cursoNoFiltro, soma, exportarCsv } from '@/lib/relatorios';
-import { formatDate, formatMoney, today } from '@/lib/format';
+import { formatDate, formatMoney, taxaDe, today } from '@/lib/format';
 
 /**
  * Ponto de equilíbrio = custos do curso ÷ valor médio por inscrição.
@@ -37,10 +37,11 @@ export default function PontoEquilibrioPage() {
             const insc = inscPorCurso.get(c.id) || [];
             const custos = soma(custosPorCurso.get(c.id) || []);
             const receita = soma(insc);
-            const ticket = insc.length ? receita / insc.length : Number(c.valor || 0);
+            const taxas = insc.reduce((s, i) => s + taxaDe(i.valor, i.forma), 0);
+            const ticket = insc.length ? (receita - taxas) / insc.length : Number(c.valor || 0);
             const necessarios = custos === 0 ? 0 : ticket > 0 ? Math.ceil(custos / ticket) : null;
             const faltam = necessarios === null ? null : Math.max(necessarios - insc.length, 0);
-            return { curso: c, inscritos: insc.length, custos, receita, ticket, necessarios, faltam };
+            return { curso: c, inscritos: insc.length, custos, receita: receita - taxas, ticket, necessarios, faltam };
           });
         if (situacao === 'pendentes') linhas = linhas.filter((l) => l.faltam === null || l.faltam > 0);
         linhas.sort((a, b) => (a.curso.data_inicio || '').localeCompare(b.curso.data_inicio || ''));
@@ -81,7 +82,7 @@ export default function PontoEquilibrioPage() {
                   <tr>
                     <th>Curso</th>
                     <th className="num">Custos</th>
-                    <th className="num">Valor médio / inscrição</th>
+                    <th className="num">Valor líquido médio / inscrição</th>
                     <th className="num">Inscritos</th>
                     <th className="num">Necessários</th>
                     <th>Situação</th>
@@ -141,8 +142,8 @@ export default function PontoEquilibrioPage() {
               </table>
             </div>
             <p className="subtitle">
-              Necessários = custos ÷ valor médio por inscrição, arredondado para cima. O valor médio considera os descontos
-              já dados; em cursos sem inscrições, usa o valor cheio.
+              Necessários = custos ÷ valor médio por inscrição, arredondado para cima. O valor médio é líquido: considera os
+              descontos e as taxas das formas de pagamento. Em cursos sem inscrições, usa o valor cheio.
             </p>
           </>
         );

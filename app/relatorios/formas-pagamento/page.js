@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import Relatorio, { Stat, Barra, BotaoCsv, Vazio } from '@/components/relatorios/Relatorio';
 import { agrupar, cursoNoFiltro, pct, soma, exportarCsv } from '@/lib/relatorios';
-import { formatMoney } from '@/lib/format';
+import { descreverTaxa, formatMoney, taxaDe } from '@/lib/format';
 
 const CORES = ['var(--brand-teal)', 'var(--accent)', 'var(--coral)', '#7a8fa3', '#c9a227', '#9b6bb3'];
 
@@ -34,13 +34,18 @@ export default function FormasPagamentoPage() {
             qtd: lista.length,
             receita: soma(lista),
             recebido: soma(lista.filter((i) => i.status === 'pago')),
+            taxas: lista.reduce((s, i) => s + taxaDe(i.valor, i.forma), 0),
+            regra: lista[0].forma ? descreverTaxa(lista[0].forma) : '—',
           }))
           .sort((a, b) => b.receita - a.receita);
 
+        const taxas = soma(linhas, 'taxas');
         return (
           <>
             <div className="stat-grid">
               <Stat label="Receita" value={formatMoney(receita)} />
+              <Stat label="Taxas" value={formatMoney(taxas)} className="negative" />
+              <Stat label="Receita líquida" value={formatMoney(receita - taxas)} className="positive" />
               <Stat label="Inscrições" value={insc.length} />
               <Stat label="Ticket médio" value={formatMoney(receita / insc.length)} />
               <Stat label="Forma mais usada" value={linhas[0].nome} />
@@ -71,8 +76,8 @@ export default function FormasPagamentoPage() {
               onClick={() =>
                 exportarCsv(
                   'formas-de-pagamento.csv',
-                  ['Forma', 'Inscrições', 'Receita', '% da receita', 'Ticket médio', 'Recebido'],
-                  linhas.map((l) => [l.nome, l.qtd, l.receita, pct(l.receita, receita), l.receita / l.qtd, l.recebido])
+                  ['Forma', 'Inscrições', 'Receita', '% da receita', 'Ticket médio', 'Recebido', 'Regra da taxa', 'Taxas', 'Líquido'],
+                  linhas.map((l) => [l.nome, l.qtd, l.receita, pct(l.receita, receita), l.receita / l.qtd, l.recebido, l.regra, l.taxas, l.receita - l.taxas])
                 )
               }
             />
@@ -86,6 +91,8 @@ export default function FormasPagamentoPage() {
                     <th className="num">% da receita</th>
                     <th className="num">Ticket médio</th>
                     <th className="num">Já recebido</th>
+                    <th className="num">Taxas</th>
+                    <th className="num">Líquido</th>
                     <th style={{ width: '18%' }}></th>
                   </tr>
                 </thead>
@@ -98,6 +105,8 @@ export default function FormasPagamentoPage() {
                       <td className="num">{pct(l.receita, receita)}</td>
                       <td className="num">{formatMoney(l.receita / l.qtd)}</td>
                       <td className="num">{formatMoney(l.recebido)}</td>
+                      <td className="num" title={l.regra}>{formatMoney(l.taxas)}</td>
+                      <td className="num">{formatMoney(l.receita - l.taxas)}</td>
                       <td>
                         <Barra valor={l.receita} maximo={linhas[0].receita} cor={CORES[idx % CORES.length]} />
                       </td>
@@ -112,6 +121,8 @@ export default function FormasPagamentoPage() {
                     <td className="num">100%</td>
                     <td className="num">{formatMoney(receita / insc.length)}</td>
                     <td className="num">{formatMoney(soma(linhas, 'recebido'))}</td>
+                    <td className="num">{formatMoney(taxas)}</td>
+                    <td className="num">{formatMoney(receita - taxas)}</td>
                     <td></td>
                   </tr>
                 </tfoot>

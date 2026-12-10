@@ -25,6 +25,7 @@ import useOptions from './useOptions';
  *  - footer(rows): rodapé opcional da tabela (ex.: totais)
  *  - newDefaults: valores iniciais de um novo registro
  *  - headerActions: botões extras no cabeçalho, ao lado de "Novo"
+ *  - rowActions(row, recarregar): botões extras em cada linha, antes de editar/excluir
  *  - FormComponent: formulário próprio ({ row, onSaved, onCancel }) no lugar do genérico
  */
 export default function CrudPage({
@@ -44,6 +45,7 @@ export default function CrudPage({
   newDefaults = {},
   FormComponent = null,
   headerActions = null,
+  rowActions = null,
 }) {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -168,7 +170,7 @@ export default function CrudPage({
                     {c.label}
                   </th>
                 ))}
-                <th style={{ width: 90 }}></th>
+                <th style={{ width: rowActions ? 130 : 90 }}></th>
               </tr>
             </thead>
             <tbody>
@@ -181,6 +183,7 @@ export default function CrudPage({
                   ))}
                   <td>
                     <div className="icon-actions">
+                      {rowActions && rowActions(row, load)}
                       <button className="icon-btn" title="Editar" onClick={() => openEdit(row)}>
                         <EditIcon />
                       </button>

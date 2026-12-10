@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabaseClient';
-import { formatDate, formatMoney, friendlyError } from '@/lib/format';
+import { formatDate, formatMoney, friendlyError, taxaDe } from '@/lib/format';
 import useOptions from '@/components/useOptions';
 
 function pct(parte, todo) {
@@ -25,7 +25,7 @@ export default function RentabilidadeCursoPage() {
     (async () => {
       const [c, i, k] = await Promise.all([
         supabase.from('edu_cursos').select('*, tipo:edu_tipos_curso(nome)').eq('id', cursoId).single(),
-        supabase.from('edu_inscricoes').select('valor, status, forma:edu_formas_pagamento(nome)').eq('curso_id', cursoId),
+        supabase.from('edu_inscricoes').select('valor, status, forma:edu_formas_pagamento(nome, taxa_percentual, taxa_fixa)').eq('curso_id', cursoId),
         supabase.from('edu_custos').select('valor, tipo:edu_tipos_custo(nome)').eq('curso_id', cursoId),
       ]);
       setLoading(false);
@@ -41,8 +41,9 @@ export default function RentabilidadeCursoPage() {
       const formas = {};
       for (const x of insc) {
         const nome = x.forma?.nome || 'Não informada';
-        formas[nome] ||= { nome, qtd: 0, recebido: 0, aReceber: 0 };
+        formas[nome] ||= { nome, qtd: 0, recebido: 0, aReceber: 0, taxas: 0 };
         formas[nome].qtd += 1;
+        formas[nome].taxas += taxaDe(x.valor, x.forma);
         if (x.status === 'pago') formas[nome].recebido += Number(x.valor);
         else formas[nome].aReceber += Number(x.valor);
       }
@@ -55,6 +56,8 @@ export default function RentabilidadeCursoPage() {
       }
 
       const receita = soma(insc);
+      const taxas = insc.reduce((s, x) => s + taxaDe(x.valor, x.forma), 0);
+      const taxasPagas = pagas.reduce((s, x) => s + taxaDe(x.valor, x.forma), 0);
       const custos = soma(k.data || []);
       const valorCheio = Number(c.data.valor || 0) * insc.length;
 
@@ -65,6 +68,8 @@ export default function RentabilidadeCursoPage() {
         recebido: soma(pagas),
         aReceber: soma(pendentes),
         receita,
+        taxas,
+        taxasPagas,
         descontos: Math.max(valorCheio - receita, 0),
         formas: Object.values(formas).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')),
         tipos: Object.entries(tipos)
@@ -75,8 +80,8 @@ export default function RentabilidadeCursoPage() {
     })();
   }, [cursoId]);
 
-  const resultado = dados ? dados.receita - dados.custos : 0;
-  const resultadoRealizado = dados ? dados.recebido - dados.custos : 0;
+  const resultado = dados ? dados.receita - dados.taxas - dados.custos : 0;
+  const resultadoRealizado = dados ? dados.recebido - dados.taxasPagas - dados.custos : 0;
 
   return (
     <div>
@@ -146,6 +151,8 @@ export default function RentabilidadeCursoPage() {
                     <th className="num">Recebido</th>
                     <th className="num">A receber</th>
                     <th className="num">Total</th>
+                    <th className="num">Taxas</th>
+                    <th className="num">Líquido</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -156,6 +163,8 @@ export default function RentabilidadeCursoPage() {
                       <td className="num">{formatMoney(f.recebido)}</td>
                       <td className="num">{formatMoney(f.aReceber)}</td>
                       <td className="num">{formatMoney(f.recebido + f.aReceber)}</td>
+                      <td className="num">{formatMoney(f.taxas)}</td>
+                      <td className="num">{formatMoney(f.recebido + f.aReceber - f.taxas)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -166,6 +175,8 @@ export default function RentabilidadeCursoPage() {
                     <td className="num">{formatMoney(dados.recebido)}</td>
                     <td className="num">{formatMoney(dados.aReceber)}</td>
                     <td className="num">{formatMoney(dados.receita)}</td>
+                    <td className="num">{formatMoney(dados.taxas)}</td>
+                    <td className="num">{formatMoney(dados.receita - dados.taxas)}</td>
                   </tr>
                 </tfoot>
               </table>
@@ -214,6 +225,10 @@ export default function RentabilidadeCursoPage() {
                   <td className="num">{formatMoney(dados.receita)}</td>
                 </tr>
                 <tr>
+                  <td>(−) Taxas das formas de pagamento</td>
+                  <td className="num">{formatMoney(dados.taxas)}</td>
+                </tr>
+                <tr>
                   <td>(−) Total de custos</td>
                   <td className="num">{formatMoney(dados.custos)}</td>
                 </tr>
@@ -237,7 +252,7 @@ export default function RentabilidadeCursoPage() {
             <Stat label="Margem (resultado ÷ inscrições)" value={pct(resultado, dados.receita)} />
             <Stat label="Retorno sobre os custos" value={pct(resultado, dados.custos)} />
             <Stat
-              label="Resultado já realizado (recebido − custos)"
+              label="Resultado já realizado (recebido − taxas − custos)"
               value={formatMoney(resultadoRealizado)}
               className={resultadoRealizado >= 0 ? 'positive' : 'negative'}
             />

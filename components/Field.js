@@ -42,6 +42,21 @@ export default function Field({ field, value, onChange }) {
     );
   } else if (type === 'textarea') {
     input = <textarea id={id} rows={3} value={value ?? ''} onChange={(e) => set(e.target.value)} />;
+  } else if (type === 'percent') {
+    input = (
+      <input
+        id={id}
+        type="number"
+        inputMode="decimal"
+        min="0"
+        max="100"
+        step="0.01"
+        required={required}
+        value={value ?? ''}
+        placeholder="0,00"
+        onChange={(e) => set(e.target.value)}
+      />
+    );
   } else if (type === 'money') {
     input = (
       <input
@@ -100,8 +115,8 @@ export function toDb(fields, values) {
       continue;
     }
     if (typeof v === 'string') v = v.trim();
-    if (v === '' || v === undefined) v = null;
-    if (v !== null && (f.type === 'money' || f.type === 'select')) v = Number(v);
+    if (v === '' || v === undefined) v = f.zeroIfEmpty ? 0 : null;
+    if (v !== null && (f.type === 'money' || f.type === 'percent' || f.type === 'select')) v = Number(v);
     out[f.name] = v;
   }
   return out;

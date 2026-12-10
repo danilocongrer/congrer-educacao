@@ -38,6 +38,11 @@ const relatorios = [
     descricao: 'Participação de Pix, boleto, Kiwify e outras formas na receita.',
   },
   {
+    href: '/relatorios/ausencias',
+    titulo: 'Ausência nos cursos',
+    descricao: 'Alunos inscritos que não realizaram o curso, a partir da confirmação de realização.',
+  },
+  {
     href: '/relatorios/ponto-equilibrio',
     titulo: 'Ponto de equilíbrio',
     descricao: 'Quantos inscritos cada curso precisa para cobrir os custos.',
