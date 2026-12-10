@@ -120,7 +120,9 @@ export default function AusenciasPage() {
                                 <span className={'badge ' + (i.status === 'pago' ? 'badge-green' : 'badge-amber')}>
                                   {i.status === 'pago' ? 'Pago' : 'Pendente'}
                                 </span>
-                                {i.forma?.nome && <span className="subtitle" style={{ fontSize: 12 }}> {i.forma.nome}</span>}
+                                {i.forma?.nome && (
+                                  <div className="subtitle" style={{ margin: '4px 0 0', fontSize: 12 }}>{i.forma.nome}</div>
+                                )}
                               </td>
                               <td className="num">{formatMoney(i.valor)}</td>
                             </tr>
