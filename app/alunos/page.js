@@ -5,6 +5,7 @@ import { alunoFields } from '@/lib/alunoFields';
 export default function AlunosPage() {
   return (
     <CrudPage
+      tela="alunos"
       title="Alunos"
       singular="aluno"
       table="edu_alunos"

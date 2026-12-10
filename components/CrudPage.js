@@ -7,6 +7,7 @@ import Field, { toDb } from './Field';
 import { EditIcon, TrashIcon } from './Icons';
 import useOptions from './useOptions';
 import Paginacao, { usePaginacao } from './Paginacao';
+import { usePerfil } from './Perfil';
 
 /**
  * Tela de cadastro genérica (listar, criar, editar, excluir).
@@ -27,6 +28,7 @@ import Paginacao, { usePaginacao } from './Paginacao';
  *  - newDefaults: valores iniciais de um novo registro
  *  - headerActions: botões extras no cabeçalho, ao lado de "Novo"
  *  - rowActions(row, recarregar): botões extras em cada linha, antes de editar/excluir
+ *  - tela: tela de permissão (ex.: 'cursos'); sem permissão de editar, some Novo/Editar/Excluir
  *  - FormComponent: formulário próprio ({ row, onSaved, onCancel }) no lugar do genérico
  */
 export default function CrudPage({
@@ -47,7 +49,10 @@ export default function CrudPage({
   FormComponent = null,
   headerActions = null,
   rowActions = null,
+  tela = null,
 }) {
+  const { pode } = usePerfil();
+  const podeEditar = tela ? pode(tela, 'editar') : true;
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -135,9 +140,11 @@ export default function CrudPage({
         <Heading style={embedded ? { margin: 0 } : undefined}>{title}</Heading>
         <div className="form-actions">
           {headerActions}
-          <button type="button" onClick={openNew}>
-            + Novo {singular}
-          </button>
+          {podeEditar && (
+            <button type="button" onClick={openNew}>
+              + Novo {singular}
+            </button>
+          )}
         </div>
       </div>
 
@@ -173,7 +180,7 @@ export default function CrudPage({
                     {c.label}
                   </th>
                 ))}
-                <th style={{ width: rowActions ? 130 : 90 }}></th>
+                {(podeEditar || rowActions) && <th style={{ width: rowActions ? 130 : 90 }}></th>}
               </tr>
             </thead>
             <tbody>
@@ -184,17 +191,23 @@ export default function CrudPage({
                       {c.render ? c.render(row) : row[c.field]}
                     </td>
                   ))}
-                  <td>
-                    <div className="icon-actions">
-                      {rowActions && rowActions(row, load)}
-                      <button className="icon-btn" title="Editar" onClick={() => openEdit(row)}>
-                        <EditIcon />
-                      </button>
-                      <button className="icon-btn icon-btn-danger" title="Excluir" onClick={() => remove(row)}>
-                        <TrashIcon />
-                      </button>
-                    </div>
-                  </td>
+                  {(podeEditar || rowActions) && (
+                    <td>
+                      <div className="icon-actions">
+                        {rowActions && rowActions(row, load)}
+                        {podeEditar && (
+                          <>
+                            <button className="icon-btn" title="Editar" onClick={() => openEdit(row)}>
+                              <EditIcon />
+                            </button>
+                            <button className="icon-btn icon-btn-danger" title="Excluir" onClick={() => remove(row)}>
+                              <TrashIcon />
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>

@@ -5,6 +5,7 @@ import CrudPage from './CrudPage';
 import Modal from './Modal';
 import CustosLote from './CustosLote';
 import { formatDate, formatMoney, today } from '@/lib/format';
+import { usePerfil } from './Perfil';
 
 const fields = [
   { name: 'curso_id', label: 'Curso', type: 'select', required: true, options: { table: 'edu_cursos' }, wide: true },
@@ -17,6 +18,9 @@ const fields = [
 // Lista de custos. Com cursoId, mostra só os custos daquele curso (usado na tela do curso).
 export default function CustosList({ cursoId, onChange }) {
   const [lote, setLote] = useState(false);
+  const { pode } = usePerfil();
+  const tela = cursoId ? 'cursos' : 'custos';
+  const podeEditar = pode(tela, 'editar');
   const [versao, setVersao] = useState(0); // recarrega a lista depois do lançamento em lote
   const columns = [
     ...(cursoId
@@ -41,8 +45,9 @@ export default function CustosList({ cursoId, onChange }) {
     <>
       <CrudPage
         key={versao}
+        tela={tela}
         headerActions={
-          !cursoId && (
+          !cursoId && podeEditar && (
             <button type="button" className="btn-secondary" onClick={() => setLote(true)}>
               Adicionar custos totais
             </button>
@@ -69,7 +74,7 @@ export default function CustosList({ cursoId, onChange }) {
             <tr>
               <td colSpan={columns.length - 1}>Total</td>
               <td className="num">{formatMoney(rows.reduce((s, r) => s + Number(r.valor), 0))}</td>
-              <td></td>
+              {podeEditar && <td></td>}
             </tr>
           </tfoot>
         )}

@@ -8,9 +8,11 @@ import CursoForm from '@/components/CursoForm';
 import Modal from '@/components/Modal';
 import InscricoesList from '@/components/InscricoesList';
 import CustosList from '@/components/CustosList';
+import { usePerfil } from '@/components/Perfil';
 
 export default function CursoPage() {
   const { id } = useParams();
+  const { pode } = usePerfil();
   const [curso, setCurso] = useState(null);
   const [totais, setTotais] = useState(null);
   const [error, setError] = useState(null);
@@ -55,9 +57,11 @@ export default function CursoPage() {
       </Link>
       <div className="page-header">
         <h1>{curso.nome}</h1>
-        <button type="button" className="btn-secondary" onClick={() => setEditando(true)}>
-          Editar curso
-        </button>
+        {pode('cursos', 'editar') && (
+          <button type="button" className="btn-secondary" onClick={() => setEditando(true)}>
+            Editar curso
+          </button>
+        )}
       </div>
       <p className="subtitle">
         {[
@@ -82,9 +86,11 @@ export default function CursoPage() {
         />
       </div>
 
-      <div className="card">
-        <InscricoesList cursoId={id} onChange={load} />
-      </div>
+      {pode('inscricoes', 'ver') && (
+        <div className="card">
+          <InscricoesList cursoId={id} onChange={load} />
+        </div>
+      )}
       <div className="card">
         <CustosList key={versao} cursoId={id} onChange={load} />
       </div>

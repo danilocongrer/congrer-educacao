@@ -5,6 +5,7 @@ import { descreverTaxa, formatMoney, taxaDe } from '@/lib/format';
 export default function Page() {
   return (
     <CrudPage
+      tela="configuracoes"
       title="Formas de pagamento"
       singular="forma de pagamento"
       table="edu_formas_pagamento"

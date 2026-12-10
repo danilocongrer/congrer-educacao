@@ -8,6 +8,7 @@ import InscricaoForm from './InscricaoForm';
 import useOptions from './useOptions';
 import { EditIcon, TrashIcon } from './Icons';
 import Paginacao, { usePaginacao } from './Paginacao';
+import { usePerfil } from './Perfil';
 
 // Lista de inscrições. Com cursoId, mostra só as daquele curso (usado na tela do curso).
 export default function InscricoesList({ cursoId, onChange }) {
@@ -18,6 +19,10 @@ export default function InscricoesList({ cursoId, onChange }) {
   const [search, setSearch] = useState('');
   const [filtroCurso, setFiltroCurso] = useState('');
   const [filtroStatus, setFiltroStatus] = useState('');
+  const [filtroVendedor, setFiltroVendedor] = useState('');
+  const vendedores = useOptions('edu_vendedores');
+  const { pode } = usePerfil();
+  const podeEditar = pode('inscricoes', 'editar');
   const cursos = useOptions(cursoId ? null : 'edu_cursos');
 
   const load = useCallback(async () => {
@@ -25,13 +30,14 @@ export default function InscricoesList({ cursoId, onChange }) {
     let q = supabase
       .from('edu_inscricoes')
       .select(
-        '*, aluno:edu_alunos(nome, telefone, empresa, email, profissao), curso:edu_cursos(nome), forma:edu_formas_pagamento(nome)'
+        '*, aluno:edu_alunos(nome, telefone, empresa, email, profissao), curso:edu_cursos(nome), forma:edu_formas_pagamento(nome), vendedor:edu_vendedores(nome)'
       )
       .order('data_inscricao', { ascending: false })
       .order('id', { ascending: false });
     const c = cursoId || filtroCurso;
     if (c) q = q.eq('curso_id', c);
     if (filtroStatus) q = q.eq('status', filtroStatus);
+    if (filtroVendedor) q = q.eq('vendedor_id', filtroVendedor);
     const { data, error } = await q;
     setLoading(false);
     if (error) setError(friendlyError(error));
@@ -39,7 +45,7 @@ export default function InscricoesList({ cursoId, onChange }) {
       setError(null);
       setRows(data || []);
     }
-  }, [cursoId, filtroCurso, filtroStatus]);
+  }, [cursoId, filtroCurso, filtroStatus, filtroVendedor]);
 
   useEffect(() => {
     load();
@@ -73,16 +79,18 @@ export default function InscricoesList({ cursoId, onChange }) {
   }
 
   const total = filtered.reduce((s, r) => s + Number(r.valor), 0);
-  const { visiveis, controle } = usePaginacao(filtered, [search, filtroCurso, filtroStatus].join('|'));
+  const { visiveis, controle } = usePaginacao(filtered, [search, filtroCurso, filtroStatus, filtroVendedor].join('|'));
   const Heading = cursoId ? 'h2' : 'h1';
 
   return (
     <div>
       <div className="page-header">
         <Heading style={cursoId ? { margin: 0 } : undefined}>Inscrições</Heading>
-        <button type="button" onClick={() => setEditing({})}>
-          + Nova inscrição
-        </button>
+        {podeEditar && (
+          <button type="button" onClick={() => setEditing({})}>
+            + Nova inscrição
+          </button>
+        )}
       </div>
 
       <div className="toolbar">
@@ -102,6 +110,14 @@ export default function InscricoesList({ cursoId, onChange }) {
           <option value="pendente">Pendente</option>
           <option value="pago">Pago</option>
         </select>
+        <select value={filtroVendedor} onChange={(e) => setFiltroVendedor(e.target.value)} style={{ minWidth: 160 }}>
+          <option value="">Vendedor: todos</option>
+          {vendedores.map((v) => (
+            <option key={v.id} value={v.id}>
+              {v.nome}
+            </option>
+          ))}
+        </select>
       </div>
 
       {error && <div className="alert">{error}</div>}
@@ -118,10 +134,11 @@ export default function InscricoesList({ cursoId, onChange }) {
                 <th>Aluno</th>
                 {!cursoId && <th>Curso</th>}
                 <th>Forma</th>
+                <th>Vendedor</th>
                 <th>Data</th>
                 <th>Pagamento</th>
                 <th className="num">Valor</th>
-                <th style={{ width: 90 }}></th>
+                {podeEditar && <th style={{ width: 90 }}></th>}
               </tr>
             </thead>
             <tbody>
@@ -139,39 +156,43 @@ export default function InscricoesList({ cursoId, onChange }) {
                     </td>
                   )}
                   <td>{r.forma?.nome}</td>
+                  <td>{r.vendedor?.nome || <span className="subtitle" style={{ margin: 0 }}>—</span>}</td>
                   <td>{formatDate(r.data_inscricao)}</td>
                   <td>
                     <button
                       type="button"
                       className={'badge ' + (r.status === 'pago' ? 'badge-green' : 'badge-amber')}
-                      style={{ border: 'none', cursor: 'pointer' }}
-                      title="Clique para alternar"
+                      style={{ border: 'none', cursor: podeEditar ? 'pointer' : 'default' }}
+                      title={podeEditar ? 'Clique para alternar' : undefined}
+                      disabled={!podeEditar}
                       onClick={() => toggleStatus(r)}
                     >
                       {r.status === 'pago' ? 'Pago' : 'Pendente'}
                     </button>
                   </td>
                   <td className="num">{formatMoney(r.valor)}</td>
-                  <td>
-                    <div className="icon-actions">
-                      <button className="icon-btn" title="Editar" onClick={() => setEditing(r)}>
-                        <EditIcon />
-                      </button>
-                      <button className="icon-btn icon-btn-danger" title="Excluir" onClick={() => remove(r)}>
-                        <TrashIcon />
-                      </button>
-                    </div>
-                  </td>
+                  {podeEditar && (
+                    <td>
+                      <div className="icon-actions">
+                        <button className="icon-btn" title="Editar" onClick={() => setEditing(r)}>
+                          <EditIcon />
+                        </button>
+                        <button className="icon-btn icon-btn-danger" title="Excluir" onClick={() => remove(r)}>
+                          <TrashIcon />
+                        </button>
+                      </div>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
             <tfoot>
               <tr>
-                <td colSpan={cursoId ? 4 : 5}>
+                <td colSpan={cursoId ? 5 : 6}>
                   {filtered.length} inscrição(ões)
                 </td>
                 <td className="num">{formatMoney(total)}</td>
-                <td></td>
+                {podeEditar && <td></td>}
               </tr>
             </tfoot>
           </table>

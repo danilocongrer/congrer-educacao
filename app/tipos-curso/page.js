@@ -4,6 +4,7 @@ import CrudPage from '@/components/CrudPage';
 export default function Page() {
   return (
     <CrudPage
+      tela="configuracoes"
       title="Tipos de curso"
       singular="tipo de curso"
       table="edu_tipos_curso"

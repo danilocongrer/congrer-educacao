@@ -8,9 +8,12 @@ import RealizacaoCurso from '@/components/RealizacaoCurso';
 import { CheckIcon } from '@/components/Icons';
 import { cursoFields } from '@/lib/cursoFields';
 import { formatDate, formatMoney } from '@/lib/format';
+import { usePerfil } from '@/components/Perfil';
 
 export default function CursosPage() {
   const [realizacao, setRealizacao] = useState(null); // { curso, recarregar }
+  const { pode } = usePerfil();
+  const podeEditar = pode('cursos', 'editar');
 
   return (
     <>
@@ -22,7 +25,8 @@ export default function CursosPage() {
         orderBy={{ column: 'data_inicio', ascending: false }}
         fields={cursoFields}
         FormComponent={CursoForm}
-        rowActions={(row, recarregar) => (
+        tela="cursos"
+        rowActions={podeEditar ? (row, recarregar) => (
           <button
             className="icon-btn icon-btn-positive"
             title="Realização do curso: confirmar quem participou"
@@ -30,7 +34,7 @@ export default function CursosPage() {
           >
             <CheckIcon />
           </button>
-        )}
+        ) : null}
         columns={[
           {
             label: 'Nome',

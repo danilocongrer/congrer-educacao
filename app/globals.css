@@ -312,3 +312,17 @@ a.cell-link:hover { text-decoration: underline; }
 .pagination-nav { display: flex; align-items: center; gap: 4px; }
 .pagination-nav .icon-btn { font-size: 16px; line-height: 1; }
 .pagination-page { padding: 0 8px; }
+
+/* Controle de acesso (tela de usuários) */
+.permissoes-tabela { width: 100%; margin-bottom: 12px; }
+.permissoes-tabela td { padding: 6px 8px; vertical-align: middle; }
+.permissoes-tabela select { width: 100%; min-width: 150px; }
+
+/* Log do sistema */
+.log-lista { list-style: none; padding: 0; margin: 0; }
+.log-item { padding: 12px 4px; border-bottom: 1px solid var(--border); display: flex; gap: 14px; }
+.log-quando { color: var(--text-muted); font-size: 12px; min-width: 110px; flex-shrink: 0; padding-top: 2px; }
+.log-frase { font-size: 14px; }
+.log-mudancas { margin: 6px 0 0; padding-left: 18px; font-size: 13px; color: var(--text-muted); }
+.log-mudancas b { color: var(--text); font-weight: 600; }
+@media (max-width: 860px) { .log-item { flex-direction: column; gap: 4px; } }

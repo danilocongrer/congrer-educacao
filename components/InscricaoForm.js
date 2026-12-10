@@ -6,6 +6,7 @@ import { alunoFields } from '@/lib/alunoFields';
 import { toDb } from './Field';
 import AlunoPicker from './AlunoPicker';
 import useOptions from './useOptions';
+import { usePerfil } from './Perfil';
 
 /**
  * Formulário de inscrição. Se o aluno ainda não existir, ele é cadastrado
@@ -17,6 +18,11 @@ import useOptions from './useOptions';
 export default function InscricaoForm({ inscricao, cursoId, onSaved, onCancel }) {
   const cursos = useOptions('edu_cursos', 'nome', 'valor');
   const formas = useOptions('edu_formas_pagamento', 'nome', 'taxa_percentual, taxa_fixa');
+  const todosVendedores = useOptions('edu_vendedores', 'nome', 'ativo');
+  const { perfil } = usePerfil();
+  const [vendedor, setVendedor] = useState(inscricao ? inscricao.vendedor_id ?? '' : perfil?.vendedorId ?? '');
+  // Vendedores inativos só aparecem se já estiverem nesta inscrição.
+  const vendedores = todosVendedores.filter((v) => v.ativo || String(v.id) === String(vendedor));
   const [aluno, setAluno] = useState(inscricao?.aluno ? { id: inscricao.aluno_id, ...inscricao.aluno } : null);
   const [curso, setCurso] = useState(inscricao?.curso_id ?? cursoId ?? '');
   const [forma, setForma] = useState(inscricao?.forma_pagamento_id ?? '');
@@ -44,6 +50,7 @@ export default function InscricaoForm({ inscricao, cursoId, onSaved, onCancel })
     e.preventDefault();
     setError(null);
     if (!aluno) return setError('Escolha um aluno ou cadastre um novo.');
+    if (!vendedor) return setError('Informe o vendedor da inscrição.');
     if (aluno.novo && !aluno.nome?.trim()) return setError('Informe o nome do novo aluno.');
     setSaving(true);
 
@@ -66,6 +73,7 @@ export default function InscricaoForm({ inscricao, cursoId, onSaved, onCancel })
       aluno_id: alunoId,
       curso_id: Number(curso),
       forma_pagamento_id: forma ? Number(forma) : null,
+      vendedor_id: Number(vendedor),
       valor: Number(valor || 0),
       status,
       data_inscricao: data || today(),
@@ -99,6 +107,16 @@ export default function InscricaoForm({ inscricao, cursoId, onSaved, onCancel })
       )}
 
       <AlunoPicker value={aluno} onChange={setAluno} />
+
+      <label htmlFor="f-vendedor">Vendedor *</label>
+      <select id="f-vendedor" required value={vendedor} onChange={(e) => setVendedor(e.target.value)}>
+        <option value="">Selecione…</option>
+        {vendedores.map((v) => (
+          <option key={v.id} value={v.id}>
+            {v.nome}
+          </option>
+        ))}
+      </select>
 
       <div className="form-row">
         <div>
