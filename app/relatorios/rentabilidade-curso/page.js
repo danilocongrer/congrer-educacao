@@ -131,9 +131,9 @@ export default function RentabilidadeCursoPage() {
           <h2>Inscrições</h2>
           <div className="stat-grid">
             <Stat label="Inscritos" value={dados.qtd} />
+            <Stat label="Total das inscrições" value={formatMoney(dados.receita)} />
             <Stat label={`Recebido (${dados.qtdPagas})`} value={formatMoney(dados.recebido)} className="positive" />
             <Stat label={`A receber (${dados.qtd - dados.qtdPagas})`} value={formatMoney(dados.aReceber)} />
-            <Stat label="Total das inscrições" value={formatMoney(dados.receita)} />
           </div>
           {dados.descontos > 0 && (
             <p className="subtitle">
