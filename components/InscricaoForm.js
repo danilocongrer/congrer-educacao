@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { supabase } from '@/lib/supabaseClient';
+import { banco } from '@/lib/banco';
 import { descreverTaxa, formatMoney, friendlyError, taxaDe, today } from '@/lib/format';
 import { alunoFields } from '@/lib/alunoFields';
 import { toDb } from './Field';
@@ -56,7 +56,7 @@ export default function InscricaoForm({ inscricao, cursoId, onSaved, onCancel })
 
     let alunoId = aluno.id;
     if (aluno.novo) {
-      const { data: novo, error: errAluno } = await supabase
+      const { data: novo, error: errAluno } = await banco
         .from('edu_alunos')
         .insert(toDb(alunoFields, aluno))
         .select('id, nome, telefone, empresa, email, profissao')
@@ -80,8 +80,8 @@ export default function InscricaoForm({ inscricao, cursoId, onSaved, onCancel })
       data_pagamento: status === 'pago' ? dataPagamento || today() : null,
     };
     const res = inscricao?.id
-      ? await supabase.from('edu_inscricoes').update(payload).eq('id', inscricao.id)
-      : await supabase.from('edu_inscricoes').insert(payload);
+      ? await banco.from('edu_inscricoes').update(payload).eq('id', inscricao.id)
+      : await banco.from('edu_inscricoes').insert(payload);
     setSaving(false);
     if (res.error) {
       if (res.error.code === '23505') return setError('Este aluno já está inscrito neste curso.');

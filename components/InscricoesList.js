@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { supabase } from '@/lib/supabaseClient';
+import { banco } from '@/lib/banco';
 import { formatDate, formatMoney, friendlyError, normalize, today } from '@/lib/format';
 import Modal from './Modal';
 import InscricaoForm from './InscricaoForm';
@@ -27,7 +27,7 @@ export default function InscricoesList({ cursoId, onChange }) {
 
   const load = useCallback(async () => {
     setLoading(true);
-    let q = supabase
+    let q = banco
       .from('edu_inscricoes')
       .select(
         '*, aluno:edu_alunos(nome, telefone, empresa, email, profissao), curso:edu_cursos(nome), forma:edu_formas_pagamento(nome), vendedor:edu_vendedores(nome)'
@@ -66,14 +66,14 @@ export default function InscricoesList({ cursoId, onChange }) {
   async function toggleStatus(row) {
     const status = row.status === 'pago' ? 'pendente' : 'pago';
     const data_pagamento = status === 'pago' ? today() : null;
-    const { error } = await supabase.from('edu_inscricoes').update({ status, data_pagamento }).eq('id', row.id);
+    const { error } = await banco.from('edu_inscricoes').update({ status, data_pagamento }).eq('id', row.id);
     if (error) return setError(friendlyError(error));
     await afterChange();
   }
 
   async function remove(row) {
     if (!window.confirm(`Excluir a inscrição de ${row.aluno?.nome}?`)) return;
-    const { error } = await supabase.from('edu_inscricoes').delete().eq('id', row.id);
+    const { error } = await banco.from('edu_inscricoes').delete().eq('id', row.id);
     if (error) return setError(friendlyError(error));
     await afterChange();
   }

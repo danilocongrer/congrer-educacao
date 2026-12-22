@@ -3,8 +3,8 @@
 Sistema para gerenciar cursos, inscrições, alunos e custos da Congrer.
 
 - **Front-end:** Next.js (app router), hospedado na Vercel (projeto `congrer-educacao`).
-- **Banco e login:** Supabase (projeto `congrer-educacao`, região São Paulo).
-- **Estrutura do banco:** `supabase/migrations/001_estrutura_inicial.sql` (tabelas com prefixo `edu_`, RLS liberando acesso total a usuários logados).
+- **Banco e login:** Neon (projeto `congrer`, região São Paulo), com Neon Auth para o login e Data API para as consultas.
+- **Estrutura do banco:** `neon/migrations/001_estrutura.sql` (tabelas com prefixo `edu_`, acesso controlado por RLS conforme as permissões de cada usuário). A pasta `supabase/` guarda o histórico de antes da mudança para a Neon.
 
 ## Telas
 
@@ -19,9 +19,11 @@ Sistema para gerenciar cursos, inscrições, alunos e custos da Congrer.
 
 ## Rodar localmente
 
+Copie `.env.example` para `.env.local`, preencha com os endereços do projeto na Neon e rode:
+
 ```bash
 npm install
 npm run dev
 ```
 
-Novos usuários são criados no painel do Supabase em Authentication → Users.
+Novos usuários são criados na tela Configurações → Usuários. Para usar o sistema em outro endereço, inclua-o nos domínios confiáveis da Neon Auth.

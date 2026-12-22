@@ -1,9 +1,11 @@
 'use client';
 import { useState } from 'react';
-import { supabase } from '@/lib/supabaseClient';
+import { alterarSenha } from '@/lib/auth';
+import { mensagemDeSenha, SENHA_MINIMA } from '@/lib/senha';
 import Modal from './Modal';
 
 export default function AlterarSenha({ onClose }) {
+  const [atual, setAtual] = useState('');
   const [senha, setSenha] = useState('');
   const [confirma, setConfirma] = useState('');
   const [erro, setErro] = useState(null);
@@ -13,12 +15,16 @@ export default function AlterarSenha({ onClose }) {
   async function salvar(e) {
     e.preventDefault();
     setErro(null);
-    if (senha.length < 6) return setErro('A senha precisa ter pelo menos 6 caracteres.');
+    if (senha.length < SENHA_MINIMA) return setErro(mensagemDeSenha);
     if (senha !== confirma) return setErro('As senhas não conferem.');
     setSalvando(true);
-    const { error } = await supabase.auth.updateUser({ password: senha });
+    const { error } = await alterarSenha(atual, senha);
     setSalvando(false);
-    if (error) return setErro('Não foi possível alterar a senha. ' + (error.message || ''));
+    if (error) {
+      return setErro(
+        error.code === 'INVALID_PASSWORD' ? 'A senha atual está incorreta.' : 'Não foi possível alterar a senha. Tente novamente.'
+      );
+    }
     setOk(true);
   }
 
@@ -33,6 +39,8 @@ export default function AlterarSenha({ onClose }) {
         </>
       ) : (
         <form className="form" onSubmit={salvar}>
+          <label htmlFor="s-atual">Senha atual</label>
+          <input id="s-atual" type="password" autoComplete="current-password" required value={atual} onChange={(e) => setAtual(e.target.value)} />
           <label htmlFor="s-nova">Nova senha</label>
           <input id="s-nova" type="password" autoComplete="new-password" value={senha} onChange={(e) => setSenha(e.target.value)} />
           <label htmlFor="s-conf">Repita a nova senha</label>

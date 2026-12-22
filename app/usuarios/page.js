@@ -1,11 +1,28 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { supabase } from '@/lib/supabaseClient';
+import { banco } from '@/lib/banco';
 import { friendlyError } from '@/lib/format';
+import { mensagemDeSenha, SENHA_MINIMA } from '@/lib/senha';
 import { NIVEIS, PERMISSOES_VENDEDOR, TELAS } from '@/lib/permissoes';
 import Modal from '@/components/Modal';
 import { EditIcon } from '@/components/Icons';
 import { usePerfil } from '@/components/Perfil';
+
+// Ações que mexem no login passam pelo servidor do sistema.
+async function enviar(rota, corpo) {
+  try {
+    const res = await fetch(rota, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(corpo),
+    });
+    if (res.ok) return { error: null };
+    const { erro } = await res.json().catch(() => ({}));
+    return { error: { message: erro } };
+  } catch {
+    return { error: { message: 'Sem conexão com o servidor.' } };
+  }
+}
 
 export default function UsuariosPage() {
   const { perfil } = usePerfil();
@@ -17,7 +34,7 @@ export default function UsuariosPage() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    const { data, error } = await supabase.from('edu_usuarios').select('*').order('nome');
+    const { data, error } = await banco.from('edu_usuarios').select('*').order('nome');
     setLoading(false);
     if (error) return setError(friendlyError(error));
     setError(null);
@@ -131,22 +148,16 @@ function UsuarioForm({ usuario, ehVoce, onSaved, onCancel }) {
     setSaving(true);
     let res;
     if (usuario) {
-      res = await supabase
+      res = await banco
         .from('edu_usuarios')
         .update({ nome: nome.trim(), tipo, ativo, permissoes })
         .eq('id', usuario.id);
     } else {
-      if (senha.length < 6) {
+      if (senha.length < SENHA_MINIMA) {
         setSaving(false);
-        return setError('A senha precisa ter pelo menos 6 caracteres.');
+        return setError(mensagemDeSenha);
       }
-      res = await supabase.rpc('edu_criar_usuario', {
-        p_email: email,
-        p_senha: senha,
-        p_nome: nome.trim(),
-        p_tipo: tipo,
-        p_permissoes: permissoes,
-      });
+      res = await enviar('/api/usuarios', { nome, email, senha, tipo, permissoes });
     }
     setSaving(false);
     if (res.error) return setError(friendlyError(res.error));
@@ -267,9 +278,9 @@ function DefinirSenha({ usuario, onClose }) {
   async function salvar(e) {
     e.preventDefault();
     setErro(null);
-    if (senha.length < 6) return setErro('A senha precisa ter pelo menos 6 caracteres.');
+    if (senha.length < SENHA_MINIMA) return setErro(mensagemDeSenha);
     setSalvando(true);
-    const { error } = await supabase.rpc('edu_definir_senha', { p_id: usuario.id, p_senha: senha });
+    const { error } = await enviar('/api/usuarios/senha', { id: usuario.id, senha });
     setSalvando(false);
     if (error) return setErro(friendlyError(error));
     setOk(true);

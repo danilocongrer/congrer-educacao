@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { supabase } from '@/lib/supabaseClient';
+import { banco } from '@/lib/banco';
 import { formatDate, formatMoney, friendlyError } from '@/lib/format';
 import CursoForm from '@/components/CursoForm';
 import Modal from '@/components/Modal';
@@ -21,9 +21,9 @@ export default function CursoPage() {
 
   const load = useCallback(async () => {
     const [c, i, k] = await Promise.all([
-      supabase.from('edu_cursos').select('*, tipo:edu_tipos_curso(nome)').eq('id', id).maybeSingle(),
-      supabase.from('edu_inscricoes').select('valor, status').eq('curso_id', id),
-      supabase.from('edu_custos').select('valor').eq('curso_id', id),
+      banco.from('edu_cursos').select('*, tipo:edu_tipos_curso(nome)').eq('id', id).maybeSingle(),
+      banco.from('edu_inscricoes').select('valor, status').eq('curso_id', id),
+      banco.from('edu_custos').select('valor').eq('curso_id', id),
     ]);
     const err = c.error || i.error || k.error;
     if (err) return setError(friendlyError(err));

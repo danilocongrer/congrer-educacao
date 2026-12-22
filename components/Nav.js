@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { supabase } from '@/lib/supabaseClient';
+import { sair } from '@/lib/auth';
 import { usePerfil } from './Perfil';
 import AlterarSenha from './AlterarSenha';
 
@@ -91,7 +91,7 @@ export default function Nav() {
           <small style={{ opacity: 0.75 }}>{ehAdmin ? 'Administrador' : 'Vendedor'}</small>
         </span>
         <button onClick={() => setTrocarSenha(true)}>Alterar senha</button>
-        <button onClick={() => supabase.auth.signOut()}>Sair</button>
+        <button onClick={sair}>Sair</button>
       </div>
     </nav>
     {trocarSenha && <AlterarSenha onClose={() => setTrocarSenha(false)} />}
