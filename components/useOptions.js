@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { supabase } from '@/lib/supabaseClient';
+import { banco } from '@/lib/banco';
 
 // Carrega uma lista simples (id + campo de rótulo) para preencher selects.
 export default function useOptions(table, labelField = 'nome', extra = '') {
@@ -8,7 +8,7 @@ export default function useOptions(table, labelField = 'nome', extra = '') {
   useEffect(() => {
     if (!table) return;
     const cols = ['id', labelField, extra].filter(Boolean).join(', ');
-    supabase
+    banco
       .from(table)
       .select(cols)
       .order(labelField)

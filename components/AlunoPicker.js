@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { supabase } from '@/lib/supabaseClient';
+import { banco } from '@/lib/banco';
 import { alunoFields } from '@/lib/alunoFields';
 import Field from './Field';
 
@@ -27,7 +27,7 @@ export default function AlunoPicker({ value, onChange }) {
     }
     const timer = setTimeout(async () => {
       const like = `%${t.replace(/[%_]/g, '')}%`;
-      const { data } = await supabase
+      const { data } = await banco
         .from('edu_alunos')
         .select('id, nome, telefone, empresa, email, profissao')
         .or(`nome.ilike.${like},email.ilike.${like},telefone.ilike.${like}`)

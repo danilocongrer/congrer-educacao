@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { supabase } from '@/lib/supabaseClient';
+import { banco } from '@/lib/banco';
 
 // Valores já usados numa coluna (ex.: profissões e empresas dos alunos), sem repetição,
 // para sugerir no preenchimento e manter a mesma grafia entre cadastros.
@@ -13,7 +13,7 @@ export default function useDistinct(table, column) {
   useEffect(() => {
     if (!key) return;
     let ativo = true;
-    supabase
+    banco
       .from(table)
       .select(column)
       .not(column, 'is', null)

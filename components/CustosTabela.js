@@ -1,5 +1,5 @@
 'use client';
-import { supabase } from '@/lib/supabaseClient';
+import { banco } from '@/lib/banco';
 import { formatMoney, today } from '@/lib/format';
 
 /**
@@ -12,9 +12,9 @@ import { formatMoney, today } from '@/lib/format';
 // todos=true: todos os tipos de custo cadastrados.
 export async function carregarLinhas(cursoId, todos = false) {
   const [tipos, custos] = await Promise.all([
-    supabase.from('edu_tipos_custo').select('id, nome, exibir_no_curso').order('nome'),
+    banco.from('edu_tipos_custo').select('id, nome, exibir_no_curso').order('nome'),
     cursoId
-      ? supabase.from('edu_custos').select('id, tipo_custo_id, valor').eq('curso_id', cursoId)
+      ? banco.from('edu_custos').select('id, tipo_custo_id, valor').eq('curso_id', cursoId)
       : Promise.resolve({ data: [] }),
   ]);
   const error = tipos.error || custos.error;
@@ -40,10 +40,10 @@ export async function salvarLinhas(cursoId, linhas) {
     const atual = l.lancamentos[0];
     if (atual) {
       if (!novo) {
-        const { error } = await supabase.from('edu_custos').delete().eq('id', atual.id);
+        const { error } = await banco.from('edu_custos').delete().eq('id', atual.id);
         if (error) return { error };
       } else if (novo !== Number(atual.valor)) {
-        const { error } = await supabase.from('edu_custos').update({ valor: novo }).eq('id', atual.id);
+        const { error } = await banco.from('edu_custos').update({ valor: novo }).eq('id', atual.id);
         if (error) return { error };
       }
     } else if (novo) {
@@ -51,7 +51,7 @@ export async function salvarLinhas(cursoId, linhas) {
     }
   }
   if (inserir.length) {
-    const { error } = await supabase.from('edu_custos').insert(inserir);
+    const { error } = await banco.from('edu_custos').insert(inserir);
     if (error) return { error };
   }
   return {};

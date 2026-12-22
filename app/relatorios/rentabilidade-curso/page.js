@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { supabase } from '@/lib/supabaseClient';
+import { banco } from '@/lib/banco';
 import { formatDate, formatMoney, friendlyError, taxaDe } from '@/lib/format';
 import useOptions from '@/components/useOptions';
 
@@ -24,9 +24,9 @@ export default function RentabilidadeCursoPage() {
     setLoading(true);
     (async () => {
       const [c, i, k] = await Promise.all([
-        supabase.from('edu_cursos').select('*, tipo:edu_tipos_curso(nome)').eq('id', cursoId).single(),
-        supabase.from('edu_inscricoes').select('valor, status, forma:edu_formas_pagamento(nome, taxa_percentual, taxa_fixa)').eq('curso_id', cursoId),
-        supabase.from('edu_custos').select('valor, tipo:edu_tipos_custo(nome)').eq('curso_id', cursoId),
+        banco.from('edu_cursos').select('*, tipo:edu_tipos_curso(nome)').eq('id', cursoId).single(),
+        banco.from('edu_inscricoes').select('valor, status, forma:edu_formas_pagamento(nome, taxa_percentual, taxa_fixa)').eq('curso_id', cursoId),
+        banco.from('edu_custos').select('valor, tipo:edu_tipos_custo(nome)').eq('curso_id', cursoId),
       ]);
       setLoading(false);
       const err = c.error || i.error || k.error;

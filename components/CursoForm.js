@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { supabase } from '@/lib/supabaseClient';
+import { banco } from '@/lib/banco';
 import { cursoFields } from '@/lib/cursoFields';
 import { friendlyError } from '@/lib/format';
 import Field, { toDb } from './Field';
@@ -32,8 +32,8 @@ export default function CursoForm({ row, onSaved, onCancel }) {
     let cursoId = row?.id;
     const payload = toDb(cursoFields, values);
     const res = cursoId
-      ? await supabase.from('edu_cursos').update(payload).eq('id', cursoId)
-      : await supabase.from('edu_cursos').insert(payload).select('id').single();
+      ? await banco.from('edu_cursos').update(payload).eq('id', cursoId)
+      : await banco.from('edu_cursos').insert(payload).select('id').single();
     if (res.error) return fail(res.error);
     if (!cursoId) cursoId = res.data.id;
 

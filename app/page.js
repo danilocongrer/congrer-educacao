@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { supabase } from '@/lib/supabaseClient';
+import { banco } from '@/lib/banco';
 import { formatDate, formatMoney, today } from '@/lib/format';
 
 export default function PainelPage() {
@@ -10,9 +10,9 @@ export default function PainelPage() {
   useEffect(() => {
     (async () => {
       const [cursos, insc, custos] = await Promise.all([
-        supabase.from('edu_cursos').select('id, nome, data_inicio, data_fim, local, valor').order('data_inicio'),
-        supabase.from('edu_inscricoes').select('curso_id, valor, status'),
-        supabase.from('edu_custos').select('curso_id, valor'),
+        banco.from('edu_cursos').select('id, nome, data_inicio, data_fim, local, valor').order('data_inicio'),
+        banco.from('edu_inscricoes').select('curso_id, valor, status'),
+        banco.from('edu_custos').select('curso_id, valor'),
       ]);
       const porCurso = {};
       for (const c of cursos.data || []) porCurso[c.id] = { ...c, inscritos: 0, receita: 0, custos: 0 };

@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { supabase } from '@/lib/supabaseClient';
+import { banco } from '@/lib/banco';
 import { formatDate, formatMoney, friendlyError } from '@/lib/format';
 import { NIVEIS, TELAS } from '@/lib/permissoes';
 import Paginacao from '@/components/Paginacao';
@@ -126,7 +126,7 @@ export default function LogPage() {
 
   // Nomes para traduzir ids (curso, aluno, vendedor...) nas alterações.
   useEffect(() => {
-    supabase
+    banco
       .from('edu_usuarios')
       .select('id, nome')
       .order('nome')
@@ -137,7 +137,7 @@ export default function LogPage() {
         Object.values(REFERENCIAS).map(async (t) => {
           const m = {};
           for (let de = 0; ; de += 1000) {
-            const { data } = await supabase.from(t).select('id, nome').range(de, de + 999);
+            const { data } = await banco.from(t).select('id, nome').range(de, de + 999);
             (data || []).forEach((r) => (m[r.id] = r.nome));
             if (!data || data.length < 1000) break;
           }
@@ -150,7 +150,7 @@ export default function LogPage() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    let q = supabase
+    let q = banco
       .from('edu_log')
       .select('*', { count: 'exact' })
       .order('criado_em', { ascending: false })

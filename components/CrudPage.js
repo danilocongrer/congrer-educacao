@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { supabase } from '@/lib/supabaseClient';
+import { banco } from '@/lib/banco';
 import { friendlyError, normalize } from '@/lib/format';
 import Modal from './Modal';
 import Field, { toDb } from './Field';
@@ -14,7 +14,7 @@ import { usePerfil } from './Perfil';
  *
  * props:
  *  - title, singular: textos da tela ("Alunos", "aluno")
- *  - table: tabela do Supabase
+ *  - table: tabela do banco
  *  - select: colunas/joins do select (padrão '*')
  *  - orderBy: { column, ascending }
  *  - fields: campos do formulário (ver Field.js)
@@ -67,7 +67,7 @@ export default function CrudPage({
 
   const load = useCallback(async () => {
     setLoading(true);
-    let q = supabase.from(table).select(select).order(orderBy.column, { ascending: orderBy.ascending ?? true });
+    let q = banco.from(table).select(select).order(orderBy.column, { ascending: orderBy.ascending ?? true });
     for (const [k, v] of Object.entries(JSON.parse(fixedKey))) q = q.eq(k, v);
     for (const [k, v] of Object.entries(filterValues)) if (v) q = q.eq(k, v);
     const { data, error } = await q;
@@ -107,8 +107,8 @@ export default function CrudPage({
     setFormError(null);
     const payload = { ...toDb(visibleFields, values), ...(fixed || {}) };
     const res = editing.id
-      ? await supabase.from(table).update(payload).eq('id', editing.id)
-      : await supabase.from(table).insert(payload);
+      ? await banco.from(table).update(payload).eq('id', editing.id)
+      : await banco.from(table).insert(payload);
     setSaving(false);
     if (res.error) return setFormError(friendlyError(res.error));
     setEditing(null);
@@ -118,7 +118,7 @@ export default function CrudPage({
 
   async function remove(row) {
     if (!window.confirm(`Excluir este ${singular}?`)) return;
-    const { error } = await supabase.from(table).delete().eq('id', row.id);
+    const { error } = await banco.from(table).delete().eq('id', row.id);
     if (error) return setError(friendlyError(error));
     await load();
     onChange && onChange();

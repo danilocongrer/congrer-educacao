@@ -177,6 +177,7 @@ button[disabled] { opacity: .6; cursor: default; }
 .login-card p { color: var(--text-muted); font-size: 14px; margin-bottom: 20px; }
 .login-card button { width: 100%; margin-top: 8px; }
 .login-card input { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; margin-bottom: 8px; }
+.login-link { display: block; margin-top: 16px; text-align: center; font-size: 13px; color: var(--accent); }
 
 /* ==========================================================================
    Responsivo — celulares e telas estreitas

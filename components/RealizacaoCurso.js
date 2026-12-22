@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { supabase } from '@/lib/supabaseClient';
+import { banco } from '@/lib/banco';
 import { formatDate, friendlyError } from '@/lib/format';
 
 /**
@@ -15,7 +15,7 @@ export default function RealizacaoCurso({ curso, onSaved, onCancel }) {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    supabase
+    banco
       .from('edu_inscricoes')
       .select('id, compareceu, status, aluno:edu_alunos(nome, empresa, telefone)')
       .eq('curso_id', curso.id)
@@ -41,9 +41,9 @@ export default function RealizacaoCurso({ curso, onSaved, onCancel }) {
     const sim = inscricoes.filter((i) => presentes.has(i.id)).map((i) => i.id);
     const nao = inscricoes.filter((i) => !presentes.has(i.id)).map((i) => i.id);
     const ops = [];
-    if (sim.length) ops.push(supabase.from('edu_inscricoes').update({ compareceu: true }).in('id', sim));
-    if (nao.length) ops.push(supabase.from('edu_inscricoes').update({ compareceu: false }).in('id', nao));
-    ops.push(supabase.from('edu_cursos').update({ realizacao_confirmada_em: new Date().toISOString() }).eq('id', curso.id));
+    if (sim.length) ops.push(banco.from('edu_inscricoes').update({ compareceu: true }).in('id', sim));
+    if (nao.length) ops.push(banco.from('edu_inscricoes').update({ compareceu: false }).in('id', nao));
+    ops.push(banco.from('edu_cursos').update({ realizacao_confirmada_em: new Date().toISOString() }).eq('id', curso.id));
     const res = await Promise.all(ops);
     setSaving(false);
     const err = res.find((r) => r.error)?.error;
